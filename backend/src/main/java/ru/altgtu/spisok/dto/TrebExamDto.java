@@ -6,6 +6,6 @@ import lombok.Data;
 public class TrebExamDto {
     private String examName;
     private Integer minBall;
-    private Boolean isObyaz;
+    private Integer priority;
     private String forma;
 }

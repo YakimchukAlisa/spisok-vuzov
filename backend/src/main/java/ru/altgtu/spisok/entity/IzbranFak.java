@@ -1,27 +1,27 @@
+package ru.altgtu.spisok.entity;
+
+import jakarta.persistence.*;
+
 @Entity
 @Table(name = "Izbran_fak")
 public class IzbranFak {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "izbran_fak_seq")
-    @SequenceGenerator(name = "izbran_fak_seq", sequenceName = "\"Izbran_fak_ID_Izbr_fak_seq\"", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "Izbran_fak_ID_Izbr_fak_seq")
+    @SequenceGenerator(name = "Izbran_fak_ID_Izbr_fak_seq", sequenceName = "Izbran_fak_ID_Izbr_fak_seq", allocationSize = 1)
     @Column(name = "ID_Izbr_fak")
-    private Long id;
+    private Integer id;
 
-    @Column(name = "ID_User")
-    private Long userId;
+    @Column(name = "ID_User", nullable = false)
+    private Integer userId;
 
-    @Column(name = "ID_Fakultet")
-    private Long fakultetId;
+    @Column(name = "ID_Fakultet", nullable = false)
+    private Integer fakultetId;
 
-    public IzbranFak() {}
-
-    public IzbranFak(Long userId, Long fakultetId) {
-        this.userId = userId;
-        this.fakultetId = fakultetId;
-    }
-
-    public Long getId() { return id; }
-    public Long getUserId() { return userId; }
-    public Long getFakultetId() { return fakultetId; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    public Integer getUserId() { return userId; }
+    public void setUserId(Integer userId) { this.userId = userId; }
+    public Integer getFakultetId() { return fakultetId; }
+    public void setFakultetId(Integer fakultetId) { this.fakultetId = fakultetId; }
 }

@@ -16,4 +16,5 @@ public interface PostInfoRepository extends JpaRepository<PostInfo, Integer> {
             "JOIN FETCH pi.osnovPriema " +
             "WHERE pi.profile.id = :profileId")
     List<PostInfo> findByProfileId(@Param("profileId") Integer profileId);
+
 }

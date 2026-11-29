@@ -1,27 +1,27 @@
+package ru.altgtu.spisok.entity;
+
+import jakarta.persistence.*;
+
 @Entity
 @Table(name = "Izbran_vuz")
 public class IzbranVuz {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "izbran_vuz_seq")
-    @SequenceGenerator(name = "izbran_vuz_seq", sequenceName = "\"Izbran_vuz_ID_IZbr_vuz_seq\"", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "Izbran_vuz_ID_IZbr_vuz_seq")
+    @SequenceGenerator(name = "Izbran_vuz_ID_IZbr_vuz_seq", sequenceName = "Izbran_vuz_ID_IZbr_vuz_seq", allocationSize = 1)
     @Column(name = "ID_IZbr_vuz")
-    private Long id;
+    private Integer id;
 
-    @Column(name = "ID_User")
-    private Long userId;
+    @Column(name = "ID_User", nullable = false)
+    private Integer userId;
 
-    @Column(name = "ID_Vuz")
-    private Long vuzId;
+    @Column(name = "ID_Vuz", nullable = false)
+    private Integer vuzId;
 
-    public IzbranVuz() {}
-
-    public IzbranVuz(Long userId, Long vuzId) {
-        this.userId = userId;
-        this.vuzId = vuzId;
-    }
-
-    public Long getId() { return id; }
-    public Long getUserId() { return userId; }
-    public Long getVuzId() { return vuzId; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    public Integer getUserId() { return userId; }
+    public void setUserId(Integer userId) { this.userId = userId; }
+    public Integer getVuzId() { return vuzId; }
+    public void setVuzId(Integer vuzId) { this.vuzId = vuzId; }
 }

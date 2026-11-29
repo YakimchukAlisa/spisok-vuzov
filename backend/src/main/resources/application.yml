@@ -25,6 +25,13 @@ spring:
         globally_quoted_identifiers: true
     naming:
       physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+telegram:
+  gateway:
+    token: "AAH0WAAAwyRwCHJIze_UkS56Ng18YFGd6vq3hLQG2wdajA"
 
 server:
   port: 8080

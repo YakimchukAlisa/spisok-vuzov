@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class MRateParserService {
@@ -35,44 +37,77 @@ public class MRateParserService {
 
         List<MRateRow> result = new ArrayList<>();
 
+        // 1. Находим последний непустой месяц
         JsonNode months = root.path("months");
-        if (!months.isArray()) return result;
+        JsonNode lastMonth = null;
+        for (JsonNode m : months) {
+            JsonNode items = m.path("items");
+            if (items.size() == 0) continue;
 
-        for (JsonNode month : months) {
-            int monthNumber = month.path("number").asInt();
-            String monthName = month.path("name").asText();
-            JsonNode items = month.path("items");
-            if (!items.isArray()) continue;
-
-            // Для каждой категории — собираем пары (вуз, балл), сортируем, присваиваем ранг
-            for (String category : CATEGORIES) {
-                List<Map.Entry<JsonNode, Double>> entries = new ArrayList<>();
-
-                for (JsonNode item : items) {
-                    JsonNode scoreNode = item.path("scores").path(category);
-                    if (scoreNode.isNull() || scoreNode.isMissingNode()) continue;
-                    double score = scoreNode.asDouble();
-                    if (score <= 0) continue; // пропускаем нулевые
-                    entries.add(Map.entry(item, score));
+            // Проверяем, что хотя бы у одного вуза есть непустой score хоть в одной категории
+            boolean hasData = false;
+            for (JsonNode item : items) {
+                JsonNode scores = item.path("scores");
+                if (scores.isMissingNode()) continue;
+                for (String category : CATEGORIES) {
+                    JsonNode s = scores.path(category);
+                    if (!s.isNull() && !s.isMissingNode() && s.asDouble() > 0) {
+                        hasData = true;
+                        break;
+                    }
                 }
+                if (hasData) break;
+            }
 
-                // Сортировка по убыванию балла
-                entries.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+            if (hasData) lastMonth = m;
+        }
+        if (lastMonth == null) {
+            System.out.println("M-RATE: нет месяцев с заполненными данными");
+            return result;
+        }
 
-                int rank = 1;
-                for (Map.Entry<JsonNode, Double> e : entries) {
-                    String name = e.getKey().path("name").asText();
-                    String code = e.getKey().path("code").asText();
-                    result.add(new MRateRow(
-                            rank++,
-                            name,
-                            code,
-                            category,
-                            e.getValue(),
-                            monthNumber,
-                            monthName
-                    ));
-                }
+        int monthNumber = lastMonth.path("number").asInt();
+        String monthName = lastMonth.path("name").asText();
+        JsonNode items = lastMonth.path("items");
+        System.out.println("=== M-RATE DEBUG ===");
+        System.out.println("months: " + months.size());
+        if (lastMonth != null) {
+            System.out.println("lastMonth: " + lastMonth.path("name").asText()
+                    + " (number=" + lastMonth.path("number").asInt() + ")");
+            System.out.println("items: " + items.size());
+            if (items.size() > 0) {
+                JsonNode first = items.get(0);
+                System.out.println("first item: " + first.path("name").asText());
+                System.out.println("first scores: " + first.path("scores"));
+            }
+        }
+        // 2. Для каждой категории — свой список, своя сортировка, свой ранг
+        for (String category : CATEGORIES) {
+            List<Map.Entry<JsonNode, Double>> entries = new ArrayList<>();
+
+            for (JsonNode item : items) {
+                JsonNode scoreNode = item.path("scores").path(category);
+                if (scoreNode.isNull() || scoreNode.isMissingNode()) continue;
+                double score = scoreNode.asDouble();
+                if (score <= 0) continue;
+                entries.add(Map.entry(item, score));
+            }
+
+            entries.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+
+            int rank = 1;
+            for (Map.Entry<JsonNode, Double> e : entries) {
+                String name = e.getKey().path("name").asText();
+                String code = e.getKey().path("code").asText();
+                result.add(new MRateRow(
+                        rank++,
+                        name,
+                        code,
+                        category,
+                        e.getValue(),
+                        monthNumber,
+                        monthName
+                ));
             }
         }
 

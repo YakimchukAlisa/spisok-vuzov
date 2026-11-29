@@ -1,7 +1,11 @@
 package ru.altgtu.spisok.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "Vuz")
@@ -52,4 +56,8 @@ public class Vuz {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_Gorod")
     private Gorod gorod;
+
+    @OneToMany(mappedBy = "vuz", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<VuzVozm> vozmList = new ArrayList<>();
 }

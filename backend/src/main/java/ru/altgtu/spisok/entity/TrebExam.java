@@ -15,6 +15,9 @@ public class TrebExam {
     @Column(name = "Min_ball")
     private Integer minBall;
 
+    @Column(name = "Priority")
+    private Integer priority;
+
     @Column(name = "Forma_sdachi")
     private String formaSdachi;
 

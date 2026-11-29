@@ -1,5 +1,6 @@
 package ru.altgtu.spisok.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -15,6 +16,7 @@ public class VuzVozm {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_Vuz")
+    @JsonIgnore
     private Vuz vuz;
 
     @ManyToOne(fetch = FetchType.LAZY)

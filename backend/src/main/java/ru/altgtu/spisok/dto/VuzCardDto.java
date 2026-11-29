@@ -10,11 +10,17 @@ public class VuzCardDto {
     private Integer paidPlaces;
     private Integer paidMinScore;
     private Integer paidMinPrice;
+    private String gorod;
+    private String napravleniya;
+    private String exams;
+    private Boolean obsheszhitye;
+    private Boolean voennayaKafedra;
 
-    // Единственный конструктор — 9 параметров, порядок как в SELECT
     public VuzCardDto(Integer id, String name, String fullName, String imageUrl,
                       Integer budgetPlaces, Integer budgetMinScore,
-                      Integer paidPlaces, Integer paidMinScore, Integer paidMinPrice) {
+                      Integer paidPlaces, Integer paidMinScore, Integer paidMinPrice,
+                      String gorod, String napravleniya, String exams,
+                      Boolean obsheszhitye, Boolean voennayaKafedra) {
         this.id = id;
         this.name = name;
         this.fullName = fullName;
@@ -24,8 +30,12 @@ public class VuzCardDto {
         this.paidPlaces = paidPlaces;
         this.paidMinScore = paidMinScore;
         this.paidMinPrice = paidMinPrice;
+        this.gorod = gorod;
+        this.napravleniya = napravleniya;
+        this.exams = exams;
+        this.obsheszhitye = obsheszhitye;
+        this.voennayaKafedra = voennayaKafedra;
     }
-
 
     // --- Геттеры и сеттеры (без Lombok) ---
     public Integer getId() { return id; }
@@ -54,4 +64,19 @@ public class VuzCardDto {
 
     public Integer getPaidMinPrice() { return paidMinPrice; }
     public void setPaidMinPrice(Integer paidMinPrice) { this.paidMinPrice = paidMinPrice; }
+
+    public String getGorod() { return gorod; }
+    public void setGorod(String gorod) { this.gorod = gorod; }
+
+    public String getNapravleniya() { return napravleniya; }
+    public void setNapravleniya(String napravleniya) { this.napravleniya = napravleniya; }
+
+    public String getExams() { return exams; }
+    public void setExams(String exams) { this.exams = exams; }
+
+    public Boolean getObsheszhitye() { return obsheszhitye; }
+    public void setObsheszhitye(Boolean obsheszhitye) { this.obsheszhitye = obsheszhitye; }
+
+    public Boolean getVoennayaKafedra() { return voennayaKafedra; }
+    public void setVoennayaKafedra(Boolean voennayaKafedra) { this.voennayaKafedra = voennayaKafedra; }
 }

@@ -13,4 +13,7 @@ public interface TrebExamRepository extends JpaRepository<TrebExam, Integer> {
 
     @Query("SELECT te FROM TrebExam te JOIN FETCH te.exam WHERE te.ispitania.id = :ispitaniaId")
     List<TrebExam> findByIspitaniaId(@Param("ispitaniaId") Integer ispitaniaId);
+
+    @Query(value = "SELECT * FROM get_unique_ege_exams()", nativeQuery = true)
+    List<String> findUniqueEgeExams();
 }
