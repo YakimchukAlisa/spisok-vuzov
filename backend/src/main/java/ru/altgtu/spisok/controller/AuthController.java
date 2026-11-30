@@ -9,6 +9,7 @@ import ru.altgtu.spisok.repository.UserRepository;
 import ru.altgtu.spisok.repository.VerificationCodeRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -66,19 +67,21 @@ public class AuthController {
         }
         codeRepository.delete(vCode);
 
-        // Проверяем, есть ли пользователь
         User user = userRepository.findByPhone(phone).orElse(null);
 
         boolean isNewUser = (user == null);
         boolean isAdmin = (user != null && "ADMIN".equals(user.getRole()));
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Успешный вход",
-                "phone", phone,
-                "isNewUser", isNewUser,
-                "isAdmin", isAdmin,
-                "userId", user != null ? user.getId() : null
-        ));
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Успешный вход");
+        response.put("phone", phone);
+        response.put("isNewUser", isNewUser);
+        response.put("isAdmin", isAdmin);
+        if (user != null) {
+            response.put("userId", user.getId());
+        }
+        return ResponseEntity.ok(response);
+
 
     }
 

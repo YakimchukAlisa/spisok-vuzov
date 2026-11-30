@@ -117,7 +117,8 @@ export const FavoritesProvider = ({ children }) => {
 
 
   return (
-    <FavoritesContext.Provider value={{ isAuth, login, logout, favorites, toggleFavorite }}>
+    <FavoritesContext.Provider value={{ isAuth, userId, login, logout, favorites, toggleFavorite }}>
+
       {children}
     </FavoritesContext.Provider>
   );

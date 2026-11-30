@@ -6,6 +6,7 @@ import CareerTestBlock from './component/CareerTestBlock';
 import filterData from './DATA/filters.json';
 import { getSphereById, getNapravleniyaBySphere, getProfessionsBySphere } from './api/api.js';
 import './css/spherePage.css';
+import axios from 'axios';
 
 const TABS = [
   { key: 'bachelor', label: 'Бакалавриат' },
@@ -61,6 +62,19 @@ export default function SpherePage() {
     if (sphereId) fetchData();
   }, [sphereId, type, isSpecialties]);
 
+const [examOptions, setExamOptions] = useState(filterData.exams || []);
+
+useEffect(() => {
+    axios.get('http://localhost:8080/api/exams/ege')
+        .then(res => {
+            if (Array.isArray(res.data) && res.data.length > 0) {
+                setExamOptions(res.data.sort());
+            }
+        })
+        .catch(err => console.error('Ошибка загрузки предметов:', err));
+}, []);
+
+
   const targetLevel = activeTab === 'bachelor' ? 'Бакалавриат'
     : activeTab === 'master' ? 'Магистратура'
     : activeTab === 'specialist' ? 'Специалитет'
@@ -69,23 +83,27 @@ export default function SpherePage() {
   // Фильтрация: уровень + поиск + ЕГЭ
   const filteredItems = useMemo(() => {
     return items.filter(item => {
-      // 0. Уровень образования (только для специальностей)
-      if (isSpecialties) {
-        const levels = item.uroven || '';
-        if (!levels.includes(targetLevel)) return false;
-      }
+
+    if (isSpecialties) {
+        const itemLevels = item.levels?.length
+            ? item.levels
+            : (item.uroven || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (!itemLevels.includes(targetLevel)) return false;
+    }
+
 
       // 1. Поиск (по названию или коду)
       const searchStr = `${item.name} ${item.kod || ''}`.toLowerCase();
       if (!searchStr.includes(searchQuery.toLowerCase())) return false;
 
       // 2. ЕГЭ (если выбраны предметы)
-      if (selectedExams.length > 0) {
-        if (item.exams && item.exams.length > 0) {
-          return selectedExams.some(exam => item.exams.includes(exam));
-        }
-        return false;
-      }
+if (selectedExams.length > 0) {
+    if (item.exams && item.exams.length > 0) {
+        return selectedExams.every(exam => item.exams.includes(exam));
+    }
+    return false; // экзаменов нет — не показываем
+}
+
 
       return true;
     });
@@ -148,13 +166,14 @@ export default function SpherePage() {
             </div>
 
             {isSpecialties && (
-              <FilterButton
-                text="ЕГЭ"
-                iconSrc="/list.svg"
-                options={{ "Все предметы": filterData.exams }}
-                selectedValues={selectedExams}
-                onChange={setSelectedExams}
-              />
+        <FilterButton
+            text="ЕГЭ"
+            iconSrc="/list.svg"
+            options={{ "Все предметы": examOptions }}
+            selectedValues={selectedExams}
+            onChange={setSelectedExams}
+        />
+
             )}
           </div>
 

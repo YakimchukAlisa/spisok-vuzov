@@ -74,24 +74,28 @@ export default function DirectionPage() {
     const hasProfessions = professions.length > 0;
     const hasSimilar = similar.length > 0;
 
-    // Уровни похожих специальностей (поле uroven может содержать несколько через запятую)
-    const similarLevelSet = new Set();
-    similar.forEach(n => {
-        (n.uroven || '').split(',').forEach(s => {
-            const t = s.trim();
-            if (t) similarLevelSet.add(t);
-        });
-    });
-    const similarLevels = LEVEL_ORDER.filter(l => similarLevelSet.has(l))
-        .concat([...similarLevelSet].filter(l => !LEVEL_ORDER.includes(l)));
+  // Группировка похожих специальностей по уровням
+  const similarByLevel = {};
+  similar.forEach(item => {
+      const lv = (item.levels || []).filter(l => LEVEL_ORDER.includes(l));
+      if (lv.length === 0) return;
+      lv.forEach(level => {
+          (similarByLevel[level] = similarByLevel[level] || []).push(item);
+      });
+  });
 
-    // Выбранный уровень похожих: сохранённый, если ещё актуален, иначе первый доступный
-    const selectedSimilarLevel = activeSimilarLevel && similarLevels.includes(activeSimilarLevel)
-        ? activeSimilarLevel
-        : similarLevels[0];
+  const similarLevels = LEVEL_ORDER.filter(l => (similarByLevel[l] || []).length > 0)
+      .concat(Object.keys(similarByLevel).filter(l => !LEVEL_ORDER.includes(l)));
 
-    // Похожие специальности выбранного уровня
-    const filteredSimilar = similar.filter(n => (n.uroven || '').includes(selectedSimilarLevel));
+  // Выбранный уровень похожих: сохранённый, если ещё актуален, иначе первый доступный
+  const selectedSimilarLevel = activeSimilarLevel && similarLevels.includes(activeSimilarLevel)
+      ? activeSimilarLevel
+      : similarLevels[0];
+
+  // Похожие специальности выбранного уровня
+  const filteredSimilar = selectedSimilarLevel
+      ? (similarByLevel[selectedSimilarLevel] || [])
+      : [];
 
     // Какой блок показывать: если есть оба — по вкладке, иначе единственный доступный
     const activeContent = hasProfessions && hasSimilar
@@ -154,7 +158,7 @@ export default function DirectionPage() {
 
                 {/* ОПИСАНИЕ */}
                 <div className="direction-description" style={{ marginTop: '24px' }}>
-                    <p className="text-20r">{profile.opisanie}</p>
+                   <p className="text-20r" style={{ whiteSpace: 'pre-line' }}>{profile.opisanie}</p>
                 </div>
 
                  {/* ПРЕДМЕТЫ ДЛЯ ПОСТУПЛЕНИЯ */}

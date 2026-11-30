@@ -106,13 +106,44 @@ public class NapravlenieController {
         ps.setUroven(proj.getUroven());
         return ps;
     }
+
     private List<AbstractNapravlenieDto> buildSimilar(Napravlenie current) {
         return napravlenieRepository.findSimilar(current.getId()).stream()
                 .map(row -> {
                     AbstractNapravlenieDto dto = new AbstractNapravlenieDto();
+                    dto.setId(row.getId());
                     dto.setKod(row.getKod());
                     dto.setName(row.getName());
-                    dto.setLevels(List.of(row.getLevels().split(",\\s*")));
+                    dto.setOpisanie(row.getOpisanie());
+                    dto.setVuzCount(row.getVuzCount());
+                    String levels = row.getLevels();
+                    dto.setProfessionCount(row.getProfessionCount());
+                    dto.setLevels(levels != null && !levels.isBlank()
+                            ? List.of(levels.split(",\\s*"))
+                            : List.of());
+
+                    return dto;
+                })
+                .toList();
+
+    }
+
+    @GetMapping("/napravlenie/popular")
+    public List<AbstractNapravlenieDto> getPopularSpecialties() {
+        return napravlenieRepository.findPopular().stream()
+                .map(row -> {
+                    AbstractNapravlenieDto dto = new AbstractNapravlenieDto();
+                    dto.setId(row.getId());
+                    dto.setKod(row.getKod());
+                    dto.setName(row.getName());
+                    dto.setOpisanie(row.getOpisanie());
+                    dto.setVuzCount(row.getVuzCount());
+                    dto.setProfessionCount(row.getProfessionCount());
+                    dto.setFavCount(row.getFavCount());
+                    String levels = row.getLevels();
+                    dto.setLevels(levels != null && !levels.isBlank()
+                            ? List.of(levels.split(",\\s*"))
+                            : List.of());
                     return dto;
                 })
                 .toList();
@@ -230,6 +261,8 @@ public class NapravlenieController {
                     dto.setOpisanie(p.getOpisanie());
                     dto.setVuzCount(p.getVuzCount() != null ? p.getVuzCount() : 0L);
                     dto.setUroven(p.getUroven());
+                    dto.setExams(napravlenieRepository.findExamsByKod(p.getKod()));
+
                     dto.setProfessionCount(
                             professionRepository.countProfessionsBySphereAndKod(p.getKod())
                     );

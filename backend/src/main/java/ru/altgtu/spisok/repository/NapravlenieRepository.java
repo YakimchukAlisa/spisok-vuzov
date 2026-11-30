@@ -157,10 +157,26 @@ public interface NapravlenieRepository extends JpaRepository<Napravlenie, Intege
     List<SimilarNapravlenieProjection> findSimilar(@Param("id") Integer id);
 
     public interface SimilarNapravlenieProjection {
+        Integer getId();
         String getKod();
         String getName();
-        Boolean getViaProfession();   // через общую профессию
-        Boolean getViaSphere();       // через общую сферу
-        String getLevels();           // "Бакалавриат, Магистратура"
+        String getOpisanie();
+        Long getVuzCount();
+        String getLevels();
+        Long getProfessionCount();
     }
+
+    @Query(value = "SELECT * FROM v_popular", nativeQuery = true)
+    List<PopularNapravlenieProjection> findPopular();
+    public interface PopularNapravlenieProjection {
+        Integer getId();
+        String getKod();
+        String getName();
+        String getOpisanie();
+        Long getFavCount();
+        Long getVuzCount();
+        Long getProfessionCount();
+        String getLevels();
+    }
+
 }

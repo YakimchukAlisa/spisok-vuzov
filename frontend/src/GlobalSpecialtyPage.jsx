@@ -50,16 +50,19 @@ export default function GlobalSpecialtyPage() {
     }, [kod]);
 
     // Группировка похожих специальностей по уровню (без уровня — не показываем)
-    const grouped = useMemo(() => {
-        const map = {};
-        similar.forEach(item => {
-            if (!item.uroven || !LEVELS.includes(item.uroven)) return;
-            (map[item.uroven] = map[item.uroven] || []).push(item);
-        });
-        return LEVELS
-            .map(level => ({ level, items: map[level] || [] }))
-            .filter(group => group.items.length > 0);
-    }, [similar]);
+   const grouped = useMemo(() => {
+       const map = {};
+       similar.forEach(item => {
+           const lv = (item.levels || []).filter(l => LEVELS.includes(l));
+           if (lv.length === 0) return;
+           lv.forEach(level => {
+               (map[level] = map[level] || []).push(item);
+           });
+       });
+       return LEVELS
+           .map(level => ({ level, items: map[level] || [] }))
+           .filter(group => group.items.length > 0);
+   }, [similar]);
 
     // Текущая вкладка: выбранная, а если её нет — первая доступная группа
     const currentTab = grouped.some(g => g.level === activeTab)
@@ -85,7 +88,12 @@ export default function GlobalSpecialtyPage() {
                     <p className="text-20b" style={{ color: 'var(--green)' }}>
                         {specialty.kod}
                     </p>
-                    {specialty.opisanie && <p className="text-20r" style={{ marginTop: '16px' }}>{specialty.opisanie}</p>}
+                    {specialty.opisanie && (
+                        <p className="text-20r" style={{ marginTop: '16px', whiteSpace: 'pre-line' }}>
+                            {specialty.opisanie}
+                        </p>
+                    )}
+
                 </div>
 
                 {/* КАКИЕ ПРЕДМЕТЫ СДАВАТЬ */}

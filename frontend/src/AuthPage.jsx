@@ -103,7 +103,8 @@ export default function AuthPage() {
         .then((r) => r.ok ? r.json() : null);
       if (profile?.id) login(profile.id);
       localStorage.setItem('userProfile', JSON.stringify({ id: profile?.id, phone, name: profile?.name, isAdmin: true }));
-      navigate('/admin');
+      navigate('/');
+
     } catch (err) {
       setError(err.response?.data?.error || 'Неверный пароль');
     } finally {

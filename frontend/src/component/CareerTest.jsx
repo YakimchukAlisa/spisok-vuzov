@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getTest, saveTestResult } from '../api/api.js';
+import { useFavorites } from '../component/FavoritesContext';
 import '../css/careerTest.css';
 
 export default function CareerTest() {
@@ -12,6 +13,7 @@ export default function CareerTest() {
   const [isFinished, setIsFinished] = useState(false);
   const [resultSpheres, setResultSpheres] = useState([]);
   const [isSaved, setIsSaved] = useState(false);
+const { isAuth, userId } = useFavorites();
 
   // --- ЗАГРУЗКА ТЕСТА С БЭКЕНДА ---
   useEffect(() => {
@@ -91,36 +93,29 @@ export default function CareerTest() {
     setIsSaved(false);
   };
 
-  const handleSaveToProfile = async () => {
-      if (isSaved) return;
-      try {
-          const handleSaveToProfile = async () => {
-              if (isSaved) return;
-              try {
-                  // узнаём id вошедшего пользователя по телефону
-                  const phone = localStorage.getItem('currentPhone');
-                  const profile = await getProfile(phone);
+ const handleSaveToProfile = async () => {
+   if (isSaved) return;
 
-                  await saveTestResult({
-                      userId: profile.id,          // ← реальный id из базы
-                      testId: 1,
-                      sfery: resultSpheres.map(s => s.name).join('; '),
-                  });
-                  setIsSaved(true);
-                  alert('Результат сохранён в личном кабинете!');
-              } catch (err) {
-                  console.error(err);
-                  alert('Не удалось сохранить результат. Попробуйте ещё раз.');
-              }
-          };
+   // Проверка: сохранять можно только зарегистрированным
+   if (!isAuth || !userId) {
+     alert('Сохранить результат можно только в личном кабинете. Войдите или зарегистрируйтесь.');
+     return;
+   }
 
-          setIsSaved(true);
-          alert('Результат сохранён в личном кабинете!');
-      } catch (err) {
-          console.error(err);
-          alert('Не удалось сохранить результат. Попробуйте ещё раз.');
-      }
-  };
+   try {
+     await saveTestResult({
+       userId: userId,          // реальный id вошедшего пользователя из контекста
+       testId: 1,
+       sfery: resultSpheres.map(s => s.name).join('; '),
+     });
+     setIsSaved(true);
+     alert('Результат сохранён в личном кабинете!');
+   } catch (err) {
+     console.error(err);
+     alert('Не удалось сохранить результат. Попробуйте ещё раз.');
+   }
+ };
+
 
 
   const handleRestart = () => {

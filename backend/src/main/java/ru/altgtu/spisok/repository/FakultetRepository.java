@@ -15,8 +15,9 @@ public interface FakultetRepository extends JpaRepository<Fakultet, Integer> {
     @Query(value = "SELECT * FROM find_fakultet_stats_by_vuz(:vuzId)", nativeQuery = true)
     List<FakultetStatsProjection> findFakultetStatsByVuzId(@Param("vuzId") Integer vuzId);
 
-    @Query(value = "SELECT * FROM get_favorites_fak_stats(CAST(:ids AS integer[]))", nativeQuery = true)
+    @Query(value = "SELECT * FROM get_favorites_fak_stats(:ids)", nativeQuery = true)
     List<FakultetStatsProjection> findFavoritesFakStats(@Param("ids") List<Integer> ids);
+
 
     // Интерфейс-проекция для маппинга результата запроса
     interface FakultetStatsProjection {

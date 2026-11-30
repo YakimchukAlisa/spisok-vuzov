@@ -15,9 +15,9 @@ export default function AdmissionCalculator({ kod, exams }) {
   const [isLoading, setIsLoading] = useState(false);
 
   // фильтры
-const [formaFilter, setFormaFilter] = useState('');
-const [osnovFilter, setOsnovFilter] = useState('');
-const [maxPrice, setMaxPrice] = useState(null);
+  const [formaFilter, setFormaFilter] = useState('');
+  const [osnovFilter, setOsnovFilter] = useState('');
+  const [maxPrice, setMaxPrice] = useState(null);
 
   if (!exams || exams.length === 0) return null;
 
@@ -48,13 +48,13 @@ const [maxPrice, setMaxPrice] = useState(null);
       return (r.stoimost ?? 0) <= maxPrice;
     });
 
-
-  const labelStyle = { marginBottom: '6px', fontSize: '15px', fontWeight: 600 };
+  const labelStyle = { marginBottom: '6px', fontSize: '18px', fontWeight: 600 };
 
   return (
     <div style={{ padding: '0px 20px', marginTop: '40px' }}>
-      <h2 className="text-28sm" style={{ fontSize: '24px', fontWeight: 700 }}>Калькулятор шансов</h2>
-      <p className="text-16r" style={{ color: 'var(--gray)', marginTop: '8px', fontSize: '16px' }}>
+      {/* Заголовок — как у остальных блоков (text-28sm), без занижающего инлайна */}
+      <h2 className="text-28sm">Калькулятор шансов</h2>
+      <p className="text-20r" style={{ color: 'var(--gray)', marginTop: '8px' }}>
         Введите свои баллы ЕГЭ — покажем, на какие профили вы проходите
       </p>
 
@@ -62,13 +62,13 @@ const [maxPrice, setMaxPrice] = useState(null);
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '20px' }}>
         {exams.map((exam) => (
           <div key={exam} style={{ display: 'flex', flexDirection: 'column', minWidth: '220px' }}>
-            <label className="text-14r" style={labelStyle}>{exam}</label>
+            <label className="text-16r" style={labelStyle}>{exam}</label>
             <InputNumber
               min={0}
               max={100}
               precision={0}
               placeholder="0–100"
-              style={{ width: '100%', fontSize: '18px' }}
+              style={{ width: '100%', fontSize: '20px' }}
               value={scores[exam] ?? null}
               onChange={(val) => setScores(prev => ({ ...prev, [exam]: val }))}
             />
@@ -83,8 +83,8 @@ const [maxPrice, setMaxPrice] = useState(null);
           background: (!allFilled || isLoading) ? 'var(--gray-light)' : 'var(--green)',
           color: '#fff',
           cursor: (!allFilled || isLoading) ? 'default' : 'pointer',
-          fontSize: '17px',
-          padding: '12px 24px'
+          fontSize: '20px',
+          padding: '12px 28px'
         }}
         onClick={check}
         disabled={!allFilled || isLoading}
@@ -98,31 +98,35 @@ const [maxPrice, setMaxPrice] = useState(null);
 
           {/* Фильтры */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end', marginBottom: '16px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '18px' }}>
               <input
                 type="checkbox"
+                style={{ width: '18px', height: '18px' }}
                 checked={onlyPassed}
                 onChange={(e) => setOnlyPassed(e.target.checked)}
               />
-              <span className="text-16r" style={{ fontSize: '16px' }}>Только куда прохожу</span>
+              <span className="text-16r">Только куда прохожу</span>
             </label>
 
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: '200px' }}>
-              <label className="text-14r" style={labelStyle}>Форма обучения</label>
-            <Select
-              value={formaFilter}
-              onChange={setFormaFilter}
-              options={['', ...uniq(results?.map(r => r.forma) ?? [], FORMA_OPTIONS)]
-                .map(o => ({ value: o, label: o === '' ? 'Без разницы' : o }))}
-            />
-
+              <label className="text-16r" style={labelStyle}>Форма обучения</label>
+              <Select
+                value={formaFilter}
+                onChange={setFormaFilter}
+                size="large"
+                style={{ width: '100%', fontSize: '18px' }}
+                options={['', ...uniq(results?.map(r => r.forma) ?? [], FORMA_OPTIONS)]
+                  .map(o => ({ value: o, label: o === '' ? 'Без разницы' : o }))}
+              />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: '240px' }}>
-              <label className="text-14r" style={labelStyle}>Основание приёма</label>
+              <label className="text-16r" style={labelStyle}>Основание приёма</label>
               <Select
                 value={osnovFilter}
                 onChange={setOsnovFilter}
+                size="large"
+                style={{ width: '100%', fontSize: '18px' }}
                 options={['', ...uniq(results?.map(r => r.osnov) ?? [], OSNOV_OPTIONS)]
                   .map(o => ({ value: o, label: o === '' ? 'Без разницы' : o }))}
               />
@@ -130,15 +134,16 @@ const [maxPrice, setMaxPrice] = useState(null);
 
             {osnovFilter === 'Полное возмещение затрат' && (
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: '220px' }}>
-                <label className="text-14r" style={labelStyle}>Стоимость до, ₽/год</label>
+                <label className="text-16r" style={labelStyle}>Стоимость до, ₽/год</label>
                 <InputNumber
                   min={0}
                   step={5000}
                   precision={0}
+                  size="large"
                   placeholder="Например, 200 000"
                   formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}
                   parser={(value) => value.replace(/\s/g, '')}
-                  style={{ width: '100%' }}
+                  style={{ width: '100%', fontSize: '18px' }}
                   value={maxPrice}
                   onChange={(val) => setMaxPrice(val)}
                 />
@@ -150,7 +155,7 @@ const [maxPrice, setMaxPrice] = useState(null);
                 className="btn"
                 style={{
                   background: 'var(--gray-light)', color: '#262626',
-                  padding: '6px 16px', fontSize: '14px'
+                  padding: '6px 16px', fontSize: '16px'
                 }}
                 onClick={() => { setFormaFilter(''); setOsnovFilter(''); setMaxPrice(null); }}
               >
@@ -160,7 +165,7 @@ const [maxPrice, setMaxPrice] = useState(null);
           </div>
 
           {shown.length === 0 ? (
-            <p className="text-20r" style={{ color: 'var(--gray)', fontSize: '17px' }}>
+            <p className="text-20r" style={{ color: 'var(--gray)' }}>
               {onlyPassed && !formaFilter && !osnovFilter
                 ? 'Ни в один профиль вы пока не проходите — попробуйте снять галочку, чтобы увидеть недостающие баллы.'
                 : 'Под выбранные фильтры ничего не подходит — выберите «Без разницы» или сбросьте фильтры.'}
@@ -184,10 +189,10 @@ const [maxPrice, setMaxPrice] = useState(null);
                     backgroundColor: '#fff'
                   }}
                 >
-                  <h3 className="text-20b" style={{ margin: 0, fontSize: '20px', fontWeight: 700, marginBottom: '8px' }}>
+                  <h3 className="text-20b" style={{ margin: 0, fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>
                     {group.vuz}
                   </h3>
-                  <p className="text-14r" style={{ color: 'var(--gray)', margin: 0, fontSize: '15px' }}>
+                  <p className="text-16r" style={{ color: 'var(--gray)', margin: 0 }}>
                     {group.faculty}
                   </p>
 
@@ -207,16 +212,16 @@ const [maxPrice, setMaxPrice] = useState(null);
                           border: '1px solid rgba(0,0,0,0.06)'
                         }}
                       >
-                        <div style={{ fontSize: '18px', fontWeight: 700, color: '#262626' }}>
+                        <div style={{ fontSize: '20px', fontWeight: 700, color: '#262626' }}>
                           {r.profileName}
                         </div>
 
-                        <div style={{ fontSize: '15px', color: 'var(--gray)' }}>
+                        <div style={{ fontSize: '16px', color: 'var(--gray)' }}>
                           {r.forma} · {r.osnov}
                         </div>
 
                         {r.kolMest != null && r.kolMest > 0 && (
-                          <div style={{ fontSize: '15px', color: '#555' }}>
+                          <div style={{ fontSize: '16px', color: '#555' }}>
                             {r.kolMest} мест
                           </div>
                         )}
@@ -228,26 +233,26 @@ const [maxPrice, setMaxPrice] = useState(null);
                           borderRadius: '8px',
                           backgroundColor: r.canAdmit ? 'var(--green)' : '#ffebee',
                           color: r.canAdmit ? '#fff' : '#c62828',
-                          fontSize: '17px',
+                          fontSize: '18px',
                           fontWeight: 700,
                           letterSpacing: '0.5px'
                         }}>
                           {r.canAdmit ? 'Проходите' : 'Не проходите'}
                         </div>
 
-                        <div style={{ fontSize: '16px', lineHeight: '1.4' }}>
+                        <div style={{ fontSize: '18px', lineHeight: '1.4' }}>
                           Ваш балл: {r.totalScore} / проходной: {r.prohodnoi ?? '—'} ({r.god})
                           {r.stoimost > 0 ? ` • ${r.stoimost.toLocaleString('ru-RU')} ₽/год` : ' • бесплатно'}
                         </div>
 
                         {r.usedSubjects?.length > 0 && (
-                          <div style={{ fontSize: '15px', color: '#444', marginTop: '4px' }}>
+                          <div style={{ fontSize: '17px', color: '#444', marginTop: '4px' }}>
                             Учтено: {r.usedSubjects.join(', ')}
                           </div>
                         )}
 
                         {!r.canAdmit && r.missingSubjects?.length > 0 && (
-                          <div style={{ fontSize: '15px', color: 'var(--red)', marginTop: '4px', fontWeight: 600 }}>
+                          <div style={{ fontSize: '17px', color: 'var(--red)', marginTop: '4px', fontWeight: 600 }}>
                             Не хватает: {r.missingSubjects.join('; ')}
                           </div>
                         )}

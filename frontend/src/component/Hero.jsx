@@ -60,15 +60,6 @@ function Hero({
                             onChange={setSelectedSpecialties}
                         />
 
-                        {/* Фильтр Предметы ЕГЭ (ИЗ БД) */}
-                        <FilterButton
-                            text="ЕГЭ"
-                            iconSrc="/list.svg"
-                            options={{ "Все предметы": availableExams }}
-                            selectedValues={selectedExams}
-                            onChange={setSelectedExams}
-                        />
-
                         {/* Фильтр Города (ИЗ БД) */}
                         <FilterButton
                             text="Город"

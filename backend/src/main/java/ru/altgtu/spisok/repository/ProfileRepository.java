@@ -32,8 +32,8 @@ public interface ProfileRepository extends JpaRepository<Profile, Integer> {
     List<NapravlenieRepository.ExamsMandatoryProjection> findExamsWithMandatoryFlag(@Param("profileId") Integer profileId);
 
     // Базовая информация о профиле со статистикой — функция СУБД
-    @Query(value = "SELECT * FROM v_profile_card WHERE profile_id = :id", nativeQuery = true)
-    ProfileStatsProjection findProfileWithStatsById(@Param("profileId") Integer profileId);
+    @Query(value = "SELECT * FROM v_profile_card WHERE id = :id", nativeQuery = true)
+    ProfileStatsProjection findProfileWithStatsById(@Param("id") Integer id);
 
     interface ProfileStatsProjection {
         Integer getId();
@@ -72,4 +72,6 @@ public interface ProfileRepository extends JpaRepository<Profile, Integer> {
         Integer getPaidMinScore();
         Integer getPaidMinPrice();
     }
+
+
 }
