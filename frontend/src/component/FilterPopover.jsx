@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'; // Добавили useEffect
+import React, { useState, useEffect } from 'react';
 
 export default function FilterPopover({ title, onClose, onSave, options, initialSelected = [] }) {
   const [selectedItems, setSelectedItems] = useState(initialSelected);
@@ -16,6 +16,32 @@ export default function FilterPopover({ title, onClose, onSave, options, initial
       setSelectedItems([...selectedItems, itemName]);
     }
   };
+
+  // Приводим options к единому виду: массив групп [название, элементы]
+  const groups = (() => {
+    const sortRu = (a, b) => String(a).localeCompare(String(b), 'ru');
+
+    if (Array.isArray(options)) {
+      // Плоский массив — группируем по первой букве
+      const map = {};
+      [...options]
+        .filter(item => typeof item === 'string')
+        .sort(sortRu)
+        .forEach(item => {
+          const letter = item[0].toUpperCase();
+          (map[letter] = map[letter] || []).push(item);
+        });
+      return Object.entries(map);
+    }
+
+    // Объект с группами — сортируем ключи и элементы внутри
+    return Object.entries(options || {})
+      .map(([name, items]) => [
+        name,
+        Array.isArray(items) ? [...items].sort(sortRu) : items,
+      ])
+      .sort(([a], [b]) => a.localeCompare(b, 'ru'));
+  })();
 
   return (
     <div className="filter-popover">
@@ -49,11 +75,10 @@ export default function FilterPopover({ title, onClose, onSave, options, initial
 
       {/* Список чекбоксов */}
       <div className="popover-list">
-        {Object.entries(options).map(([groupName, items]) => {
-          // Проверка, что items — это массив (защита от ошибок)
+        {groups.map(([groupName, items]) => {
           if (!Array.isArray(items)) return null;
 
-          const filteredItems = items.filter(item => 
+          const filteredItems = items.filter(item =>
             item.toLowerCase().includes(searchTerm.toLowerCase())
           );
 
@@ -65,7 +90,7 @@ export default function FilterPopover({ title, onClose, onSave, options, initial
               {groupName !== "Все предметы" && groupName !== "Все города" && (
                 <span className="popover-group-letter">{groupName}</span>
               )}
-              
+
               {filteredItems.map((item, idx) => (
                 <label key={idx} className="checkbox-label">
                   <input
@@ -83,9 +108,12 @@ export default function FilterPopover({ title, onClose, onSave, options, initial
         })}
 
         {/* Проверка, если ничего не найдено */}
-        {Object.values(options).flat().filter(item => 
-          typeof item === 'string' && item.toLowerCase().includes(searchTerm.toLowerCase())
-        ).length === 0 && (
+        {groups.every(([, items]) =>
+          !Array.isArray(items) ||
+          items.filter(item =>
+            item.toLowerCase().includes(searchTerm.toLowerCase())
+          ).length === 0
+        ) && (
           <p className="text-14r" style={{ color: 'var(--gray)', textAlign: 'center', marginTop: '20px' }}>
             Ничего не найдено
           </p>

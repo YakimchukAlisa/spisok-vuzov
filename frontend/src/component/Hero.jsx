@@ -64,7 +64,7 @@ function Hero({
                         <FilterButton
                             text="Город"
                             iconSrc="/location.svg"
-                            options={{ "Все города": availableCities }}
+                            options={availableCities}
                             selectedValues={selectedCities}
                             onChange={setSelectedCities}
                         />
